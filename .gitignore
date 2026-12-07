@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Vault database and generated outputs
+vault/*.duckdb
+vault/*.duckdb.wal
+qc/*.csv
+
+# Raw data files are licensed or large; keep them out of git.
+# If you want the folder tracked, keep the README only.
+data/raw/*
+!data/raw/README.md
+
+# OS and editor junk
+.DS_Store
+.idea/
+.vscode/
+*.swp
