@@ -1,0 +1,8 @@
+2026-12-09  Blank volume on a trading day = no trade (vol_used = 0). Confirmed by user.
+2026-12-09  Positive volume is in shares. Volume multiplier label not applied. Basis: value/volume check against company snapshot; same stock carries multipliers of 1,000 and 1,000,000 on adjacent days.
+2026-12-09  Trading calendar = stock-file days with positive volume, Mon–Fri. All-Share index used as cross-check from 2012.
+2026-12-09  Index gap on 18 Oct 2013 (59 stock symbols trade, index has no row). Calendar kept; stock file treated as complete for that date.
+2026-12-09  19 May 2025 kept as trading day. Only 3 symbols traded; verify against NGX records.
+2026-12-09  Pre-2012 calendar derived from stock file only. Unverified against an index.
+2026-12-09  Missing rows within listing span: vol_used NULL, not zero. Treatment in filters open.
+2026-12-09  Known issue: blank-row count jumps from 31 Jul 2024. Flagged post_blank_break. Check against source before freezing zero-volume filter.
