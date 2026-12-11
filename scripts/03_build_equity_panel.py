@@ -63,7 +63,7 @@ def main() -> int:
     con = duckdb.connect(str(DB_PATH))
 
     tables = {r[0] for r in con.execute("SHOW TABLES").fetchall()}
-    for t in ("raw_stocks", "calendar", "asi_dates"):
+    for t in ("raw_stocks_full", "calendar", "asi_dates"):
         if t not in tables:
             print(f"Missing {t}. Run 01 and 02 first.")
             return 1
@@ -90,7 +90,7 @@ def main() -> int:
                trim("Market Classification") AS market_class,
                src_file,
                src_row
-        FROM raw_stocks
+        FROM raw_stocks_full
     """)
 
     total = con.execute("SELECT count(*) FROM stock_rows").fetchone()[0]

@@ -10,3 +10,22 @@
 2026-12-10  UCAP: bonus 2-for-1 (ex 1 Aug 2024) not reflected in shares. Shares remain 18bn in file; post-bonus count is 54bn. Any UCAP turnover across the bonus needs a separate share series.
 2026-12-10  Size factor excluded from the benchmark unless historical share counts are    collected from NGX notices. Benchmark uses price-based characteristics (momentum, liquidity) only.
 2026-12-10  Turnover filters use volume divided by share counts from corporate-action notices, or are dropped.
+2026-12-11  Stock-file universe is survivor-only. NGX delisted list contains 100+
+            names within 2000-2025, none in the file. Return and liquidity results
+            are biased, most strongly for illiquid firms delisted by NSE (2008-2016).
+2026-12-11  ASI used as the market benchmark (exchange-maintained, not survivor-biased).
+            Equal-weight file universe is NOT used as a benchmark.
+2026-12-11  Company snapshot date is before 28 Jul 2025 (MRS delisted then, yet on the
+            list). "Current listing" = listed on snapshot date. Snapshot date unknown.
+2026-12-11  2012 entrants: 68 first seen in 2012; 37 of 42 dated entrants listed before
+            2012. Vendor history start, not an onboarding wave.
+2026-12-11  NB and CILEASING: investing.com files used to extend past the 5,000-row cap
+            if overlap test passes (see 06).
+
+2026-12-11  Evaluation sample starts Jan 2015. Lowest month-end count from 2015 is 21
+            (2016, 2019), so the pre-registered minimum of 20 is met in every month.
+            2013 and 2014 are excluded: minimum 7 and 17. Burn-in (no_feat) explains
+            most of their gap, not the history rule.
+2026-12-11  Evaluation ends at April 2025 month-end. May 2025 has no forward return.
+2026-12-11  ADTV threshold sensitivity is required: 2016 and 2019 have a margin of one
+            name. Report results at N5m (primary) and at N2.5m and N10m (sensitivity).            

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 05_survivor_counts.py
 
@@ -39,6 +38,7 @@ MIN_PX = 1.0
 LAG_LONG = 252
 LAG_SKIP = 21
 LAST_OK = dt.date(2025, 4, 1)
+EXCLUDED_DAYS = ["2025-05-19"]  # thin session: 3 traded symbols vs ~125 normal
 
 
 def main() -> int:
@@ -50,6 +50,8 @@ def main() -> int:
         WITH base AS (
             SELECT sym, trade_date, close_px, has_row, traded, vol_used,
                    CASE WHEN traded THEN 0.0 ELSE 1.0 END AS nontrade,
+                   CASE WHEN has_row AND NOT traded THEN 1.0
+                        WHEN has_row THEN 0.0 END AS nontrade_rec,
                    coalesce(vol_used, 0) * coalesce(close_px, 0) AS value_traded
             FROM prices_daily
         ),
@@ -57,6 +59,7 @@ def main() -> int:
             SELECT *,
                    count(*) OVER win AS n_win,
                    avg(nontrade) OVER win AS zero_share,
+                   avg(nontrade_rec) OVER win AS zero_share_rec,
                    avg(value_traded) OVER win AS adtv,
                    lag(close_px, {LAG_LONG}) OVER ord AS px_long,
                    lag(close_px, {LAG_SKIP}) OVER ord AS px_skip
@@ -68,19 +71,29 @@ def main() -> int:
         SELECT sym, trade_date, has_row,
                n_win >= {WIN} AS has_window,
                zero_share <= {MAX_ZERO} AS pass_zero,
+               zero_share_rec <= {MAX_ZERO} AS pass_zero_rec,
                adtv >= {MIN_ADTV} AS pass_adtv,
                close_px >= {MIN_PX} AS pass_price,
                (px_long IS NOT NULL AND px_skip IS NOT NULL) AS pass_hist
         FROM w
     """)
 
-    con.execute("""
+    excluded_sql = ", ".join(f"('{d}')" for d in EXCLUDED_DAYS)
+    exclude_clause = (
+        f"WHERE trade_date NOT IN (SELECT CAST(x AS DATE) FROM (VALUES {excluded_sql}) t(x))"
+        if EXCLUDED_DAYS
+        else ""
+    )
+
+    con.execute(f"""
         CREATE OR REPLACE TEMP TABLE survivor_month AS
         SELECT s.*
         FROM survivor s
         JOIN (SELECT date_trunc('month', trade_date) AS m,
                      max(trade_date) AS last_day
-              FROM calendar GROUP BY 1) l
+              FROM calendar
+              {exclude_clause}
+              GROUP BY 1) l
           ON s.trade_date = l.last_day
     """)
 
@@ -89,10 +102,12 @@ def main() -> int:
             SELECT trade_date,
                    count(*) FILTER (WHERE has_row) AS listed,
                    count(*) FILTER (WHERE has_row AND has_window AND pass_zero) AS z,
+                   count(*) FILTER (WHERE has_row AND has_window AND pass_zero_rec) AS z_rec,
                    count(*) FILTER (WHERE has_row AND has_window AND pass_adtv) AS a,
                    count(*) FILTER (WHERE has_row AND pass_price) AS p,
                    count(*) FILTER (WHERE has_row AND pass_hist) AS h,
                    count(*) FILTER (WHERE has_row AND has_window AND pass_zero
+                                    AND pass_zero_rec
                                     AND pass_adtv AND pass_price AND pass_hist) AS all_pass
             FROM survivor_month
             GROUP BY trade_date
@@ -101,6 +116,7 @@ def main() -> int:
                count(*) AS month_ends,
                round(avg(listed), 1) AS listed,
                round(avg(z), 1) AS pass_zero,
+               round(avg(z_rec), 1) AS pass_zero_rec,
                round(avg(a), 1) AS pass_adtv,
                round(avg(p), 1) AS pass_price,
                round(avg(h), 1) AS pass_hist,
@@ -112,14 +128,14 @@ def main() -> int:
 
     with (QC_DIR / "survivors_by_year.csv").open("w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["year", "month_ends", "listed", "pass_zero", "pass_adtv",
-                    "pass_price", "pass_hist", "pass_all", "min_all", "max_all"])
+        w.writerow(["year", "month_ends", "listed", "pass_zero", "pass_zero_rec",
+                    "pass_adtv", "pass_price", "pass_hist", "pass_all", "min_all", "max_all"])
         w.writerows(rows)
 
     print("Survivors at each month-end (averages by year)\n")
-    print(" year  listed  zero  adtv  price  hist  ALL   min  max")
-    for yr, me, li, z, a, p, h, al, mn, mx in rows:
-        print(f" {yr}  {li:>6}  {z:>4}  {a:>4}  {p:>5}  {h:>4}  {al:>4}  {mn:>4}  {mx:>3}")
+    print(" year  listed  zero  zero_rec  adtv  price  hist  ALL   min  max")
+    for yr, me, li, z, z_rec, a, p, h, al, mn, mx in rows:
+        print(f" {yr}  {li:>6}  {z:>4}  {z_rec:>8}  {a:>4}  {p:>5}  {h:>4}  {al:>4}  {mn:>4}  {mx:>3}")
 
     # Earliest trading day needed for a 252-day lookback before 2 Jan 2012
     first_2012 = con.execute("""
