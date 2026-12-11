@@ -6,3 +6,7 @@
 2026-12-09  Pre-2012 calendar derived from stock file only. Unverified against an index.
 2026-12-09  Missing rows within listing span: vol_used NULL, not zero. Treatment in filters open.
 2026-12-09  Known issue: blank-row count jumps from 31 Jul 2024. Flagged post_blank_break. Check against source before freezing zero-volume filter.
+2026-12-10  Shares Outstanding in the stock file is a constant (one value per symbol across 2000-2025). Treated as a 2025 snapshot, not history. Market cap and turnover built from it are invalid before the snapshot date.
+2026-12-10  UCAP: bonus 2-for-1 (ex 1 Aug 2024) not reflected in shares. Shares remain 18bn in file; post-bonus count is 54bn. Any UCAP turnover across the bonus needs a separate share series.
+2026-12-10  Size factor excluded from the benchmark unless historical share counts are    collected from NGX notices. Benchmark uses price-based characteristics (momentum, liquidity) only.
+2026-12-10  Turnover filters use volume divided by share counts from corporate-action notices, or are dropped.
