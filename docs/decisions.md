@@ -28,4 +28,26 @@
             most of their gap, not the history rule.
 2026-12-11  Evaluation ends at April 2025 month-end. May 2025 has no forward return.
 2026-12-11  ADTV threshold sensitivity is required: 2016 and 2019 have a margin of one
-            name. Report results at N5m (primary) and at N2.5m and N10m (sensitivity).            
+            name. Report results at N5m (primary) and at N2.5m and N10m (sensitivity).         
+2026-12-11  Market leg enters the evaluation (alpha, beta), not the prediction.
+            Cross-sectional models rank on characteristics only.
+2026-12-11  Sparse benchmark: monthly momentum quintile long-short on mom_12_1,
+            equal weight, in-universe names, minimum 20 names per month.
+2026-12-11  Reported results are GROSS of costs until the NGX cost schedule is built.
+            Net-of-cost results are a blocking requirement before any claim is made.
+2026-12-11  Target sample: Jan 2015 to Feb 2025 month-ends, Nov 2017 and Nov 2018 excluded.
+2026-12-11  January 2015 index return (-14.70%) verified against the daily file; NGX
+            monthly report still to check.               
+2026-12-11  Trading costs: dated schedule, built from NGX market structure pages (Wayback
+            captures), SEC circulars, Finance Acts/FIRS notices, and dealing-member
+            contract notes. Brokerage: range 0.75-1.35% (low/central/high). Schedule
+            changed within the sample (2018: NSE 0.5%, CSCS 0.36%, VAT 5%; current: NSE
+            0.3%, CSCS 0.3%, VAT 7.5%).
+2026-12-11  Reported results remain gross until cost_schedule.csv is built and applied.
+2026-12-11  January 2015 index return (-14.70%) confirmed by an external fact sheet
+            (ASI 29,562, 31 Dec 2014 level 34,657.15). Record the sheet's title and date.
+2026-12-11  2013 year-end implied by the 2014 change (-16.14%): about 41,330. To confirm
+            against the raw file.
+2026-12-11  Market-wide turnover check: NGX reports Jan 2015 turnover of N189.72bn and
+            Dec 2014 of about N258bn (implied). Panel comparison in 10b before any
+            liquidity result is reported.
